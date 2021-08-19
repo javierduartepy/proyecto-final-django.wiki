@@ -86,8 +86,8 @@ MIDDLEWARE = [
 11. Modificamos el archivo urls.py
 
 ```
-from django.config import settings
-from django.config.urls.static import static
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('', core_views.inicio, name='inicio'),
@@ -128,3 +128,46 @@ heroku login
 ```
 heroku create quizchacoapp
 ```
+
+17. En el directorio raíz del proyecto donde está él .git indexamos nuestro repositorio con heroku
+
+```
+heroku git:remote -a quizchacoapp
+```
+
+18. Agregamos el addons para la base de datos
+
+```
+heroku addons:create heroku-postgresql:hobby-dev
+```
+Created postgresql-slippery-31315 as DATABASE_URL
+
+19. Subimos nuestro proyecto al repo de heroku
+Este proceso tarda un poco, 
+```
+git push heroku master
+```
+remote: Verifying deploy... done.
+To https://git.heroku.com/quizchacoapp.git
+
+20. Ejecutar las migraciones del proyecto en la base de datos
+
+```
+heroku run python manage.py migrate
+```
+
+21. Podemos ir heroku entramos a nuestro proyecto -> settings para encontrar la url
+
+https://dashboard.heroku.com/apps -> Url de las apps
+https://dashboard.heroku.com/apps/quizchacoapp -> url del proyecto
+https://quizchacoapp.herokuapp.com/ -> url de la aplicacion desplegada
+
+variable de la base de datos
+`DATABASE_URL` : `postgres://wercnzhtlhbftj:6cf966ce71ade1920696370284938e4fb85803071026ea1dc51575add8ae361b@ec2-34-194-14-176.compute-1.amazonaws.com:5432/d3cpjjmj2i0d2v`
+
+Tambien podemos ejecutar nuestra url usando el siguiente comando
+
+```
+heroku open
+```
+
