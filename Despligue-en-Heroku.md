@@ -31,12 +31,90 @@ pip install dj-database-url
 ```
 pip install python-decouple
 ```
+7. Instalamos whitenoise
 
-5. Creamos el archivo requirements.txt
+Sirve para archivos estáticos en prod
+
+```
+pip install whitenoise
+```
+
+8. Creamos el archivo requirements.txt
 
 ```
 pip freeze > requirements.txt
 ```
 
+9. Modificamos en el Setting.py
 
+```
+DEBUG = False
+ALLOWED_HOSTS = ['*']
 
+# Comentamos la configuracion de SQLite3
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
+#     }
+# }
+
+# Base de datos para heroku
+import dj_database_url
+from decouple import config
+DATABASES = {
+ 'default': dj_database_url.config(default=config('DATABASE_URL'))
+}
+
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/3.2/howto/static-files/
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATIC_URL = '/static/'
+
+STATIC_DIRS = (os.path.join(BASE_DIR, 'static'),)
+
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+```
+10. Agregamos un nuevo middleware para whitenoise
+
+```
+MIDDLEWARE = [
+...
+'whitenoise.middleware.WhiteNoiseMiddleware'
+```
+
+11. Modificamos el archivo urls.py
+
+```
+from django.config import settings
+from django.config.urls.static import static
+
+urlpatterns = [
+    path('', core_views.inicio, name='inicio'),
+    path('inicio/', core_views.inicio, name='inicio'),
+    path('acercade/', core_views.acercade, name='acercade'),
+    path('juego/', juego_views.juego, name='juego'),
+    path('ayuda/', core_views.ayuda, name='ayuda'),
+    path('miscelanea/', core_views.miscelanea, name='miscelanea'),
+    path('categoria/', juego_views.categoria, name='categoria'),
+    path('admin/', admin.site.urls)
+] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+``` 
+
+12. Creamos la carpeta `static` en el directorio raíz donde está el archivo manage.py
+
+Dentro de esta carpeta creamos un archivo vacío llamado `.keep`
+
+13. Creamos el archivo `Procfile` en el directorio raiz donde estaba el archivo manage.py
+
+Agregamos el siguiente comando dentro de archivo
+
+```
+web: gunicorn QuizChacoApp.wsgi --log-file -
+```
+
+14. Nos loguemos Heroku
+
+```
+heroku login
+```
