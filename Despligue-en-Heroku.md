@@ -113,8 +113,18 @@ Agregamos el siguiente comando dentro de archivo
 web: gunicorn QuizChacoApp.wsgi --log-file -
 ```
 
-14. Nos loguemos Heroku
+14. Instalamos Heroku CLI
+https://devcenter.heroku.com/articles/heroku-cli
+https://cli-assets.heroku.com/heroku-x64.exe
+
+15. Nos loguemos Heroku
 
 ```
 heroku login
+```
+
+16. Creamos un proyecto en Heroku con heroku cli
+
+```
+heroku create quizchacoapp
 ```
