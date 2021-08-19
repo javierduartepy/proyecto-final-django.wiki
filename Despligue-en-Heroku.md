@@ -46,7 +46,7 @@ pip install django-heroku
 
 7. Instalamos python-dotenv
 
-Esta libreria nos permite crear un entorno local para nuesta base de datos entre para poder usar sqlite3 localmente y postgresql en heroku
+Esta libreria nos permite crear un entorno local para nuesta base de datos, para poder usar sqlite3 localmente y postgresql en heroku
 ```
 pip install python-dotenv
 ```
