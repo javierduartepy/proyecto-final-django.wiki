@@ -13,7 +13,7 @@ pip install gunicorn
 Paquete para la base de datos PostgresSQL
 
 ```
-pip install psycopg2==2.7.4
+pip install psycopg2===2.7.4
 ```
 
 3. Instalamos la librería dj-database-url
