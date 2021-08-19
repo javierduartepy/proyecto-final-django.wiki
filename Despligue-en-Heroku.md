@@ -57,7 +57,7 @@ pip install python-dotenv
 pip freeze > requirements.txt
 ```
 
-9. Asi quedaria nuestro Setting.py al finalizar la configuración
+9. Así quedaría nuestro Settings.py al finalizar la configuración
 
 ```ts
 import dj_database_url
@@ -71,9 +71,11 @@ import django_heroku
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-dotenv_file = os.path.join(BASE_DIR, ".env")
+# Este codigo hace que se lea de forma local el archivo .env para usar SQLite3
+dotenv_file = os.path.join(BASE_DIR, ".env") 
 if os.path.isfile(dotenv_file):
     dotenv.load_dotenv(dotenv_file)
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
@@ -83,7 +85,7 @@ SECRET_KEY = 'django-insecure-ii4gmfj8k1a!@3sf*x7jgoqi(u_x!&3o09r-%(da*9_6(8s0%_
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['*'] # Se modifico esta linea 
 
 
 # Application definition
@@ -107,7 +109,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware'
+    'whitenoise.middleware.WhiteNoiseMiddleware' # Se agrego esta linea 
 ]
 
 ROOT_URLCONF = 'QuizChacoApp.urls'
@@ -134,12 +136,9 @@ WSGI_APPLICATION = 'QuizChacoApp.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/3.2/ref/settings/#databases
 
-# Base de datos para heroku
+# Con esta configuracion tomamos de forma local SQLite3 y en Heroku PostgreSQL
 DATABASES = {}
 DATABASES['default'] = dj_database_url.config(conn_max_age=600)
-# DATABASES = {
-#     'default': dj_database_url.config(default=config('DATABASE_URL'))
-# }
 
 # Password validation
 # https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators
@@ -176,20 +175,20 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.2/howto/static-files/
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') # Se agrego esta linea 
 STATIC_URL = '/static/'
 
-STATIC_DIRS = (os.path.join(BASE_DIR, 'static'),)
+STATIC_DIRS = (os.path.join(BASE_DIR, 'static'),) # Se agrego esta linea 
 
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage' # Se agrego esta linea 
 # Default primary key field type
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Activate Django-Heroku.
-django_heroku.settings(locals())
-del DATABASES['default']['OPTIONS']['sslmode']
+django_heroku.settings(locals()) # Se agrego esta linea 
+del DATABASES['default']['OPTIONS']['sslmode'] # Se agrego esta linea 
 
 ```
 10. Creamos un archivo .env para simular en el entorno local la variable DATABASE_URL
@@ -202,8 +201,9 @@ DATABASE_URL=sqlite:///db.sqlite3
 
 11. Modificamos el archivo urls.py
 
-```
-from django.conf import settings
+```ts
+# importamos estas librerias
+from django.conf import settings 
 from django.conf.urls.static import static
 
 urlpatterns = [
@@ -215,7 +215,7 @@ urlpatterns = [
     path('miscelanea/', core_views.miscelanea, name='miscelanea'),
     path('categoria/', juego_views.categoria, name='categoria'),
     path('admin/', admin.site.urls)
-] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT) # se agrego esta parte + static...
 ``` 
 
 12. Creamos la carpeta `static` en el directorio raíz donde está el archivo manage.py
@@ -231,8 +231,8 @@ web: gunicorn QuizChacoApp.wsgi --log-file -
 ```
 
 14. Instalamos Heroku CLI
-https://devcenter.heroku.com/articles/heroku-cli
-[Descargar Heroku para Win64](https://cli-assets.heroku.com/heroku-x64.exe)
++ https://devcenter.heroku.com/articles/heroku-cli
++ [Descargar Heroku para Win64](https://cli-assets.heroku.com/heroku-x64.exe)
 
 15. Iniciamos sesión en Heroku por consola
 
