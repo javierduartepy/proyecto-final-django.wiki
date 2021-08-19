@@ -306,9 +306,12 @@ heroku open
 ```
 heroku run python manage.py createsuperuser
 ```
+
+```js
 username: grupo8
 email: grupo8@gmail.com
 password: infochaco2021
+```
 
 + URL para entrar al Admin de Django en Heroku
 
