@@ -31,12 +31,24 @@ pip install dj-database-url
 ```
 pip install python-decouple
 ```
-7. Instalamos whitenoise
+5. Instalamos whitenoise
 
 Sirve para archivos estáticos en prod
 
 ```
 pip install whitenoise
+```
+6. Instalamos django-heroku
+
+```
+pip install django-heroku
+```
+
+7. Instalamos python-dotenv
+
+Esta libreria nos permite crear un entorno local para nuesta base de datos entre para poder usar sqlite3 localmente y postgresql en heroku
+```
+pip install python-dotenv
 ```
 
 8. Creamos el archivo requirements.txt
@@ -45,26 +57,122 @@ pip install whitenoise
 pip freeze > requirements.txt
 ```
 
-9. Modificamos en el Setting.py
+9. Asi quedaria nuestro Setting.py al finalizar la configuración
 
-```
-DEBUG = False
-ALLOWED_HOSTS = ['*']
-
-# Comentamos la configuracion de SQLite3
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
-# Base de datos para heroku
+```ts
+import dj_database_url
+import os
+from pathlib import Path
 import dj_database_url
 from decouple import config
-DATABASES = {
- 'default': dj_database_url.config(default=config('DATABASE_URL'))
-}
+import dotenv
+import django_heroku
+
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+dotenv_file = os.path.join(BASE_DIR, ".env")
+if os.path.isfile(dotenv_file):
+    dotenv.load_dotenv(dotenv_file)
+# Quick-start development settings - unsuitable for production
+# See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = 'django-insecure-ii4gmfj8k1a!@3sf*x7jgoqi(u_x!&3o09r-%(da*9_6(8s0%_'
+
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = True
+
+ALLOWED_HOSTS = ['*']
+
+
+# Application definition
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'core',
+    'juego'
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware'
+]
+
+ROOT_URLCONF = 'QuizChacoApp.urls'
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.debug',
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = 'QuizChacoApp.wsgi.application'
+
+
+# Database
+# https://docs.djangoproject.com/en/3.2/ref/settings/#databases
+
+# Base de datos para heroku
+DATABASES = {}
+DATABASES['default'] = dj_database_url.config(conn_max_age=600)
+# DATABASES = {
+#     'default': dj_database_url.config(default=config('DATABASE_URL'))
+# }
+
+# Password validation
+# https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators
+
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+    },
+]
+
+
+# Internationalization
+# https://docs.djangoproject.com/en/3.2/topics/i18n/
+
+LANGUAGE_CODE = 'es'
+
+TIME_ZONE = 'UTC'
+
+USE_I18N = True
+
+USE_L10N = True
+
+USE_TZ = True
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.2/howto/static-files/
@@ -74,13 +182,22 @@ STATIC_URL = '/static/'
 STATIC_DIRS = (os.path.join(BASE_DIR, 'static'),)
 
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-```
-10. Agregamos un nuevo middleware para whitenoise
+# Default primary key field type
+# https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Activate Django-Heroku.
+django_heroku.settings(locals())
+del DATABASES['default']['OPTIONS']['sslmode']
 
 ```
-MIDDLEWARE = [
-...
-'whitenoise.middleware.WhiteNoiseMiddleware'
+10. Creamos un archivo .env para simular en el entorno local la variable DATABASE_URL
+
+Creamos en el directorio raiz un archivo llamado `.env` y dentro le agregamos el siguiente valor:
+
+```
+DATABASE_URL=sqlite:///db.sqlite3
 ```
 
 11. Modificamos el archivo urls.py
@@ -107,7 +224,7 @@ Dentro de esta carpeta creamos un archivo vacío llamado `.keep`
 
 13. Creamos el archivo `Procfile` en el directorio raiz donde estaba el archivo manage.py
 
-Agregamos el siguiente comando dentro de archivo
+Agregamos el siguiente valor 
 
 ```
 web: gunicorn QuizChacoApp.wsgi --log-file -
@@ -115,40 +232,50 @@ web: gunicorn QuizChacoApp.wsgi --log-file -
 
 14. Instalamos Heroku CLI
 https://devcenter.heroku.com/articles/heroku-cli
-https://cli-assets.heroku.com/heroku-x64.exe
+[Descargar Heroku para Win64](https://cli-assets.heroku.com/heroku-x64.exe)
 
-15. Nos loguemos Heroku
+15. Iniciamos sesión en Heroku por consola
 
 ```
 heroku login
 ```
 
-16. Creamos un proyecto en Heroku con heroku cli
+16. Creamos un proyecto en Heroku con heroku cli (Esto se hace solo la primera vez)
 
 ```
 heroku create quizchacoapp
 ```
 
-17. En el directorio raíz del proyecto donde está él .git indexamos nuestro repositorio con heroku
+17. En el directorio raíz del proyecto donde está él .git indexamos nuestro repositorio con heroku (Esto se hace solo la primera vez)
 
 ```
 heroku git:remote -a quizchacoapp
 ```
 
-18. Agregamos el addons para la base de datos
+18. Agregamos el addons para la base de datos (Esto se hace solo la primera vez)
 
 ```
 heroku addons:create heroku-postgresql:hobby-dev
 ```
 Created postgresql-slippery-31315 as DATABASE_URL
 
-19. Subimos nuestro proyecto al repo de heroku
+19. Subimos nuestro proyecto al repo de heroku 
+
 Este proceso tarda un poco, 
 ```
 git push heroku master
 ```
-remote: Verifying deploy... done.
-To https://git.heroku.com/quizchacoapp.git
+
+En el caso que necesitemos subir alguna actualización y volver a desplegar la app, estos son los pasos:
+
+```
+$ heroku login
+$ cd [a la carpeta raiz el proyecto]
+$ git add .
+$ git commit -am "make it better"
+$ git push heroku master
+```
+
 
 20. Ejecutar las migraciones del proyecto en la base de datos
 
@@ -158,16 +285,31 @@ heroku run python manage.py migrate
 
 21. Podemos ir heroku entramos a nuestro proyecto -> settings para encontrar la url
 
-https://dashboard.heroku.com/apps -> Url de las apps
-https://dashboard.heroku.com/apps/quizchacoapp -> url del proyecto
-https://quizchacoapp.herokuapp.com/ -> url de la aplicacion desplegada
+Url de las apps en Heroku
++ https://dashboard.heroku.com/apps
+Url del proyecto
++ https://dashboard.heroku.com/apps/quizchacoapp
+Url de la aplicacion desplegada
++ https://quizchacoapp.herokuapp.com/
 
-variable de la base de datos
++ Variable de la base de datos:
 `DATABASE_URL` : `postgres://wercnzhtlhbftj:6cf966ce71ade1920696370284938e4fb85803071026ea1dc51575add8ae361b@ec2-34-194-14-176.compute-1.amazonaws.com:5432/d3cpjjmj2i0d2v`
 
-Tambien podemos ejecutar nuestra url usando el siguiente comando
+También podemos ejecutar nuestra url usando el siguiente comando
 
 ```
 heroku open
 ```
 
+22. Pasos para crear un superuser en Heroku (Es necesario hacerlo una unica vez)
+
+```
+heroku run python manage.py createsuperuser
+```
+username: grupo8
+email: grupo8@gmail.com
+password: infochaco2021
+
++ URL para entrar al Admin de Django en Heroku
+
+https://quizchacoapp.herokuapp.com/admin/
