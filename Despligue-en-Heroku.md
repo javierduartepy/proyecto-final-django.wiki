@@ -243,13 +243,13 @@ heroku login
 16. Creamos un proyecto en Heroku con heroku cli (Esto se hace solo la primera vez)
 
 ```
-heroku create quizchacoapp
+heroku create juegochacoapp
 ```
 
 17. En el directorio raíz del proyecto donde está él .git indexamos nuestro repositorio con heroku (Esto se hace solo la primera vez)
 
 ```
-heroku git:remote -a quizchacoapp
+heroku git:remote -a juegochacoapp
 ```
 
 18. Agregamos el addons para la base de datos (Esto se hace solo la primera vez)
