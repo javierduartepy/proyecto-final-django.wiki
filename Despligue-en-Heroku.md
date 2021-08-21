@@ -293,7 +293,7 @@ Url de la aplicacion desplegada
 + https://quizchacoapp.herokuapp.com/
 
 + Variable de la base de datos:
-`DATABASE_URL` : `postgres://wercnzhtlhbftj:6cf966ce71ade1920696370284938e4fb85803071026ea1dc51575add8ae361b@ec2-34-194-14-176.compute-1.amazonaws.com:5432/d3cpjjmj2i0d2v`
+`DATABASE_URL` : `postgres://ttvduckzbxlxic:27c23155c4fed7e88b649861980ecbde54e7a9a57345b41eeb2a2f676301d801@ec2-44-194-68-175.compute-1.amazonaws.com:5432/d8tt2mdnmmg1nq`
 
 También podemos ejecutar nuestra url usando el siguiente comando
 
