@@ -312,7 +312,10 @@ username: grupo8
 email: grupo8@gmail.com
 password: infochaco2021
 ```
++ URL del Juego
+
+https://juegochacoapp.herokuapp.com/
 
 + URL para entrar al Admin de Django en Heroku
 
-https://quizchacoapp.herokuapp.com/admin/
+https://juegochacoapp.herokuapp.com/admin/
