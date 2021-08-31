@@ -281,6 +281,11 @@ $ git push heroku master
 
 ```
 heroku run python manage.py migrate
+
+```
+Posiblemente si no encuentra el favicon, vamos a correr este comando en Heroku
+```
+heroku run python manage.py collectstatic
 ```
 
 21. Podemos ir heroku entramos a nuestro proyecto -> settings para encontrar la url
