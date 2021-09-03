@@ -1,7 +1,7 @@
 ### Integrantes
 
-+ Javier
-+ Matias
-+ Leandro
-+ Eric
-+ Francisco
++ Javier Duarte
+
++ Leandro Bione
+
++ Francisco De Zan
